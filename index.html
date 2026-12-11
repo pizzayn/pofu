@@ -102,6 +102,10 @@ textarea{width:100%;min-height:150px;font:16px/1.5 Nunito,sans-serif;border:0;ba
 .list li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.list li:last-child{border:0}
 .list li span{flex:1;overflow-wrap:anywhere}.list button{min-height:36px;padding:4px 12px;font-size:13px;font-weight:800;background:var(--bg)}
 .done span{text-decoration:line-through;color:var(--mut)}
+.list li.pick{cursor:pointer;border-radius:14px;padding-inline:10px;margin-inline:-10px;transition:background .15s}
+.list li.pick:hover{background:var(--bg)}.list li.pick:focus-visible{outline:3px solid var(--acc)}
+.list li.cur{background:var(--accs);font-weight:800;border-color:transparent}
+.now{flex:none;font-size:12px;font-weight:800;color:var(--acc)}
 .dot{width:10px;height:10px;border-radius:50%;flex:none}
 .sec{margin-top:16px}.sec h3{font-size:17px;margin:0}
 .moods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -243,7 +247,7 @@ details{background:var(--card);border-radius:20px;padding:12px 18px;margin-top:1
     <h2>Şimdi sadece bu</h2>
     <p class="hint">Bugün en fazla 3 iş var. Ekranda hep yalnızca biri durur.</p>
     <div id="focusBox"></div>
-    <div class="card sec"><h3>Bugün</h3><ul class="list" id="todayList"></ul></div>
+    <div class="card sec"><h3>Bugün</h3><p class="hint" style="margin:2px 0 0;font-size:13px">Odaklanmak istediğin işe dokun.</p><ul class="list" id="todayList"></ul></div>
     <div class="card sec"><h3>Bu hafta</h3><ul class="list" id="weekList"></ul></div>
    </section>
 
@@ -623,7 +627,12 @@ function render(){
  $('#tasks').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openSheet(taskList().find(t=>t.id===b.dataset.t)));
  $('#addTask').onclick=()=>openSheet(null);
  $('#restore').hidden=!Object.values(S.tasks).some(t=>t.hidden);
- $('#todayList').innerHTML=todayAll.length?todayAll.map(i=>li(i)).join(''):empty('Henüz boş.');
+ $('#todayList').innerHTML=todayAll.length?todayAll.map(i=>li(i,!i.done&&f&&i.id===f.id?'<small class="now">şimdi</small>':'')).join(''):empty('Henüz boş.');
+ $('#todayList').querySelectorAll('li[data-id]').forEach(el=>{const k=open.findIndex(o=>o.id===el.dataset.id);if(k<0)return;
+  el.classList.add('pick');if(k===fIdx)el.classList.add('cur');el.tabIndex=0;el.setAttribute('role','button');
+  const sel=()=>{if(k===fIdx)return;fIdx=k;SFX.place('today');face('happy',600);say('Tamam, şimdi sadece bu.',true);render();
+   $('#focusBox').scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})};
+  el.onclick=sel;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sel()}}});
  const wk=items('week');
  $('#weekList').innerHTML=wk.length?wk.map(i=>li(i,'<button data-a="today">Bugüne al</button>')).join(''):empty('Henüz boş.');
  $('#weekList').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>toToday(S.items[b.closest('li').dataset.id]));
