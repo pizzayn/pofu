@@ -87,9 +87,13 @@ textarea{width:100%;min-height:150px;font:16px/1.5 Nunito,sans-serif;border:0;ba
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
 .go{background:var(--acc);color:#fff;font-weight:800;padding:12px 24px;box-shadow:0 6px 16px rgba(255,122,107,.35)}
 .wide{width:100%}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.chip{background:var(--card);border-radius:999px;padding:5px 12px;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;box-shadow:var(--sh)}
-.card{background:var(--card);border-radius:26px;padding:20px;box-shadow:var(--sh)}
+.thoughts{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+.thoughts li{display:flex;align-items:center;gap:4px;background:var(--card);border-radius:18px;padding:4px 4px 4px 16px;box-shadow:var(--sh)}
+.thoughts .txt{flex:1;overflow-wrap:anywhere;font-size:15px;padding:8px 0}
+.thoughts input{flex:1;font:15px Nunito,sans-serif;border:2px solid var(--acc);background:var(--bg);color:var(--ink);border-radius:12px;padding:8px 10px;min-height:40px}
+.ib{flex:none;width:40px;min-height:40px;padding:0;display:grid;place-items:center;background:transparent;border-radius:12px;color:var(--mut)}
+.ib:hover{background:var(--bg);color:var(--ink)}.ib.del:hover{color:var(--acc)}
+.ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.card{background:var(--card);border-radius:26px;padding:20px;box-shadow:var(--sh)}
 .big{font:600 clamp(22px,6vw,28px)/1.25 Fredoka,sans-serif;margin:6px 0 18px;overflow-wrap:anywhere}
 .bins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .bins button{text-align:start;padding:12px;background:var(--bg);font-weight:800;display:flex;gap:10px;align-items:center;border-radius:18px}
@@ -234,7 +238,7 @@ details{background:var(--card);border-radius:20px;padding:12px 18px;margin-top:1
     <textarea id="dumpIn" placeholder="faturayı öde&#10;annemi ara&#10;sunum beni geriyor&#10;spora başlamak istiyorum…" aria-label="Düşünceler"></textarea>
     <div class="row"><button class="go wide" id="feed">Pofu'ya ver</button></div>
     <div class="cnt" id="inboxCnt"></div>
-    <div class="chips" id="inboxChips"></div>
+    <ul class="thoughts" id="inboxChips"></ul>
    </section>
 
    <section class="view" id="v-sort" hidden>
@@ -608,7 +612,14 @@ function render(){
  svg.dataset.w=(S.days['day-'+d]||{}).mood||'';
  const bs=$('#bSort');bs.hidden=!inbox.length;bs.textContent=inbox.length;const bf=$('#bFocus');bf.hidden=!open.length;bf.textContent=open.length;
  $('#inboxCnt').textContent=inbox.length?`Pofu'nun karnında ${inbox.length} düşünce bekliyor. Hazır olduğunda Ayıkla'ya geç.`:'';
- $('#inboxChips').innerHTML=inbox.slice(-12).map(i=>`<span class="chip">${esc(i.text)}</span>`).join('');
+ const IE='<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg>',ID='<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>';
+ const box=$('#inboxChips');if(!box.querySelector('input'))box.innerHTML=inbox.map(i=>`<li data-id="${esc(i.id)}"><span class="txt">${esc(i.text)}</span><button class="ib" data-a="edit" aria-label="Düzenle">${IE}</button><button class="ib del" data-a="del" aria-label="Sil">${ID}</button></li>`).join('');
+ box.querySelectorAll('[data-a=del]').forEach(b=>b.onclick=()=>{const it=S.items[b.closest('li').dataset.id];if(!it)return;const u=move(it,'deleted');SFX.bubble();say('Sildim. Bir daha düşünmene gerek yok.',true);toast('Düşünce silindi',u)});
+ box.querySelectorAll('[data-a=edit]').forEach(b=>b.onclick=()=>{const li=b.closest('li'),it=S.items[li.dataset.id];if(!it)return;SFX.tap();
+  const inp=document.createElement('input');inp.value=it.text;inp.maxLength=300;inp.setAttribute('aria-label','Düşünceyi düzenle');li.querySelector('.txt').replaceWith(inp);b.remove();inp.focus();inp.select();
+  let fin=false;const save=ok=>{if(fin)return;fin=true;const v=inp.value.trim();inp.remove();
+   if(ok&&v&&v!==it.text){put(Object.assign({},S.items[it.id]||it,{text:v.slice(0,300)}));SFX.place('thought');say('Güncelledim.',true)}else render()};
+  inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save(true)}else if(e.key==='Escape'){e.preventDefault();save(false)}};inp.onblur=()=>save(true)});
  const it=inbox[0];
  $('#sortBox').innerHTML=it?`<div class="card" id="sortCard"><div class="cnt" style="margin:0">${inbox.length} düşünceden ilki</div><div class="big">${esc(it.text)}</div>
   <div class="bins">${BINS.map((b,i)=>`<button data-b="${b[0]}"><i style="background:${b[3]}">${i+1}</i><span>${b[1]}<small>${b[2]}</small></span></button>`).join('')}</div></div>`
