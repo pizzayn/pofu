@@ -15,7 +15,7 @@
    PICTURE: gök mavisi başlıkta nefes alan, göz kırpan, seni izleyen bulut Pofu
    COLOUR and TYPE: gök mavisi başlık, beyaz kartlar, gece laciverti mürekkep, mercan vurgu; Fredoka + Nunito
    LAYOUT: telefon uygulaması; kayan içerik, altta ikonlu sekme çubuğu, masaüstünde ortada telefon çerçevesi */
-:root{color-scheme:light dark;
+:root{color-scheme:light;
 --back:light-dark(#dfe7f6,#0a0d1a);--sky:light-dark(#bfe3ff,#22305c);--sky2:light-dark(#e3f2ff,#2c3d72);
 --bg:light-dark(#f6f7fb,#121629);--card:light-dark(#ffffff,#1d2340);--ink:light-dark(#1f2340,#eef1ff);
 --mut:light-dark(#6b7090,#9aa3c7);--line:light-dark(#e6e8f2,#2c3458);--acc:#ff7a6b;--accs:light-dark(#ffe6e2,#4a2a3a);
@@ -35,7 +35,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline
 .hero .bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .bar{position:relative;display:flex;align-items:center;gap:8px}
 .bar h1{font-size:26px;margin:0;line-height:1;flex:1}.bar small{display:block;font:600 13px Nunito,sans-serif;color:var(--mut)}
-.ico{width:44px;padding:0;display:grid;place-items:center;background:rgba(255,255,255,.55);border-radius:50%}
+.ico{width:44px;padding:0;display:grid;place-items:center;background:light-dark(rgba(255,255,255,.55),rgba(255,255,255,.12));border-radius:50%}
 .ico svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .stage{position:relative;display:grid;place-items:center;padding:62px 0 40px;min-height:290px}
 .bubble{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:var(--card);padding:10px 16px;border-radius:20px;
@@ -77,7 +77,7 @@ button:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline
 @keyframes heart{to{transform:translate(var(--dx),-90px) scale(1.4);opacity:0}}
 .zz{position:absolute;left:62%;top:36%;font:600 20px Fredoka,sans-serif;color:var(--mut);animation:zz 2.4s ease-out infinite}
 @keyframes zz{0%{opacity:0;transform:none}30%{opacity:1}100%{opacity:0;transform:translate(24px,-40px)}}
-.breath{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-weight:800;font-size:14px;background:rgba(255,255,255,.6);border-radius:999px;padding:6px 18px;white-space:nowrap}
+.breath{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-weight:800;font-size:14px;background:light-dark(rgba(255,255,255,.6),rgba(255,255,255,.12));border-radius:999px;padding:6px 18px;white-space:nowrap}
 .breath[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .fly{position:fixed;z-index:9;background:var(--acc);color:#fff;font-weight:800;padding:6px 12px;border-radius:999px;white-space:nowrap;pointer-events:none;font-size:14px;box-shadow:var(--sh)}
 main{padding:20px 18px 24px}
@@ -195,6 +195,7 @@ details{background:var(--card);border-radius:20px;padding:12px 18px;margin-top:1
     <g fill="#fff" opacity=".7"><circle cx="320" cy="90" r="2"/><circle cx="90" cy="260" r="1.6"/><circle cx="260" cy="60" r="1.4"/><circle cx="30" cy="330" r="1.8"/></g>
    </svg>
    <div class="bar"><h1>Pofu<small>kafanı hafifleten küçük bulut</small></h1>
+    <button class="ico" id="theme" aria-label="Açık/karanlık tema"><svg viewBox="0 0 24 24"><path id="moon" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/><g id="sun" hidden><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg></button>
     <button class="ico" id="mute" aria-label="Sesi aç/kapat"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="w1" d="M16.5 8.5a5 5 0 0 1 0 7"/><path id="w2" d="M19 6a8.5 8.5 0 0 1 0 12"/><path id="mx" d="M17 9l5 6M22 9l-5 6" hidden/></svg></button></div>
    <section class="stage" aria-live="polite">
     <div class="bubble" id="say">Merhaba, ben Pofu.</div>
@@ -349,6 +350,11 @@ const SFX={
   [[1,.14,6],[2.76,.07,4],[5.4,.035,3],[8.9,.018,2]].forEach(([m,v,d])=>{for(const dt of[0,.9]){const o=a.createOscillator();o.frequency.value=f*m+dt;const g=env(a,t,v,.02,d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)}})},
  tick(){sine(1400,1100,.05,.05)}
 };
+const root=document.documentElement;
+const setTheme=th=>{root.dataset.theme=th;$('#moon').style.display=th==='dark'?'none':'';$('#sun').hidden=th!=='dark';
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.content=th==='dark'?'#22305c':'#bfe3ff'};
+setTheme(LSget('pofu.theme','light')==='dark'?'dark':'light');
+$('#theme').onclick=()=>{ac();const th=root.dataset.theme==='dark'?'light':'dark';setTheme(th);LSset('pofu.theme',th);SFX.tap();say(th==='dark'?'Gece modu. Yıldızlar çıktı.':'Günaydın modu. Gökyüzü açıldı.',true)};
 const muteBtn=$('#mute');const setMute=()=>{$('#w1').style.display=$('#w2').style.display=muted?'none':'';$('#mx').hidden=!muted};setMute();
 muteBtn.onclick=()=>{ac();muted=!muted;LSset('pofu.mute',muted?'1':'0');setMute();if(!muted)babble(2)};
 
